@@ -23,13 +23,18 @@ env:
 
 jobs:
   build:
-    # The Gecko WASM build needs substantial disk and memory.
     runs-on: ubuntu-24.04
     timeout-minutes: 350
 
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+
+      - name: Verify project directory
+        run: |
+          test -d firefox-wasm-master
+          test -f firefox-wasm-master/Makefile
+          echo "Building from firefox-wasm-master/"
 
       - name: Free disk space
         uses: jlumbroso/free-disk-space@main
@@ -71,6 +76,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
       - name: Activate pnpm
         run: |
           corepack enable
@@ -80,8 +86,9 @@ jobs:
 
       - name: Build for the web
         shell: bash
+        working-directory: firefox-wasm-master
         run: |
-          set -o pipefail
+          set -euo pipefail
           ulimit -s unlimited || true
           rustup target add wasm32-unknown-emscripten
           emcc --version
@@ -94,7 +101,7 @@ jobs:
         with:
           name: firefox-wasm-web-build
           path: |
-            gecko.js/dist/
-            gecko.js/wasm/
+            firefox-wasm-master/gecko.js/dist/
+            firefox-wasm-master/gecko.js/wasm/
           if-no-files-found: error
           retention-days: 14
