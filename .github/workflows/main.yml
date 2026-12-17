@@ -3,7 +3,7 @@ name: Auto Extract ZIP
 on:
   push:
     paths:
-      - 'firefox-wasm-profiles-ios.zip'
+      - '**.zip'
 
 permissions:
   contents: write
